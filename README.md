@@ -72,3 +72,78 @@ To guarantee zero false alarms and measure detection sensitivity, the oracle und
 * **Harness &amp; Consumer Checks**: Verified against 101 TC39 specification tests and calibrated to ensure 100% static-vs-runtime alignment on plain callee executions
 # Experimental Design
 ![Experimental Design](docs/image/experimental-design.png)
+# How to run
+A research toolkit for measuring how accurately JavaScript source maps point generated code back to source code. The project uses unique marker calls such as `P(100001)` as mechanical ground truth and compares source-map locations with the original marker locations.
+
+The study protocol and the step-by-step research procedure are in [docs/plan.md](docs/plan.md) and [docs/STUDENT_GUIDE.md](docs/STUDENT_GUIDE.md). The implementation in this checkout is in progress: the marker oracle, runtime position recorder, and three source-map consumer comparison are implemented. The 48 emitter adapters, deterministic corpus generator, experiment harness, and analysis pipeline described in the guide are not yet implemented. Do not interpret this repository as containing completed measurements or results.
+
+## Requirements
+
+- macOS on Apple silicon or Linux x64 (Windows users should use WSL2).
+- Node.js **22.22.1**, as required by the study protocol.
+- Git.
+- 10 GB of free disk space for the project dependencies; the full study also requires Python 3.12 and `uv`.
+
+The guide specifies exact package versions, captured in `package-lock.json`. Do not update dependencies during a study run.
+
+## Set up
+
+From the repository root, run:
+
+```bash
+./smoke.sh
+```
+
+The script selects Node.js 22.22.1 through `nvm` when available. Otherwise, it provisions the pinned `node` package through `npm exec` and reruns the workflow with that runtime. It then loads `env.sh`, installs the locked project dependencies, checks TypeScript 7.1.2, runs the test suite, and runs the smoke calibration. The runtime package is cached under `.cache/npm` and is not added to the project's dependencies.
+
+The script resolves the repository root from its own location, so it can also be invoked by its path from another working directory.
+
+The equivalent manual workflow, from the repository root, is:
+
+```sh
+source env.sh
+npm ci --ignore-scripts
+npm test
+npm run smoke
+```
+
+There is no separate compilation step for the current JavaScript modules. The `ts6` alias intentionally installs TypeScript 6 alongside TypeScript 7.
+
+`env.sh` sets `P2_ROOT`, `TMPDIR`, and local cache locations under the repository. Source it from the repository root in each new terminal before running project commands.
+
+## Build and run
+
+To run tests or calibration independently after setup:
+
+```sh
+npm test
+npm run smoke
+```
+
+Equivalent direct commands are:
+
+```sh
+node --test
+node scripts/smoke.cjs
+```
+
+The tests cover marker scanning, source-map lookup and verdict classification, plus the behavior of `@jridgewell/trace-mapping`, Mozilla `source-map`, and Node's `module.SourceMap` on line-crossing and duplicate-position cases.
+
+The duplicate-position probe currently observes the first origin from `trace-mapping` and the last origin from Mozilla `source-map` 0.8.0 and Node's `module.SourceMap`. The student guide predicts that Mozilla returns the first origin too. Treat this as a protocol discrepancy to verify and resolve before using consumer-agreement results; the test records observed behavior rather than masking it.
+
+The runtime recorder installs the global `P` marker function and writes executed marker positions as JSON when the process exits:
+
+```sh
+node --require ./src/runtime/preload.cjs path/to/program.js
+```
+
+For the guide's final study workflow, follow its setup, calibration, adapter, generator, and harness steps in order. The smoke script is an installation/calibration check, not a substitute for the full experiment pipeline. It requires the Node version, dependency versions, and environment specified above; the exact expected output is recorded in section 1.4 of the student guide.
+
+## Oracle conventions
+
+- Lines and columns are zero-based; columns count UTF-16 code units.
+- `EXACT` and `SAME_LINE` are non-violations; `WRONG_LINE`, `WRONG_FILE`, and `UNMAPPED` are violations.
+- Violations are labeled `EXPLICIT` when a mapping begins at the marker position, or inherited when lookup falls back to an earlier mapping (same-line, cross-line, or no mapping).
+- Markers removed by an emitter are tracked separately as `LOST`.
+
+See [src/oracle/oracle.mjs](src/oracle/oracle.mjs) for the static oracle and [src/oracle/consumers.mjs](src/oracle/consumers.mjs) for consumer lookups.

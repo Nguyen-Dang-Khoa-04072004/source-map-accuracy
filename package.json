@@ -1,0 +1,49 @@
+{
+  "name": "source-map-accuracy",
+  "version": "1.0.0",
+  "description": "A marker-based framework for measuring JavaScript source-map accuracy",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "smoke": "node scripts/smoke.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nguyen-Dang-Khoa-04072004/source-map-accuracy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Nguyen-Dang-Khoa-04072004/source-map-accuracy/issues"
+  },
+  "homepage": "https://github.com/Nguyen-Dang-Khoa-04072004/source-map-accuracy#readme",
+  "dependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/preset-env": "8.1.5",
+    "@babel/preset-typescript": "8.1.8",
+    "@jridgewell/gen-mapping": "0.3.13",
+    "@jridgewell/remapping": "2.3.5",
+    "@jridgewell/sourcemap-codec": "1.6.0",
+    "@jridgewell/trace-mapping": "0.3.31",
+    "@rspack/core": "2.3.7",
+    "@swc/core": "1.16.32",
+    "acorn": "8.19.2",
+    "esbuild": "0.28.2",
+    "oxc-minify": "0.163.0",
+    "rolldown": "1.5.1",
+    "rollup": "5.1.0",
+    "sm06": "npm:source-map@0.6.1",
+    "source-map": "0.8.0",
+    "sourcemap-truth": "0.1.1",
+    "terser": "5.51.4",
+    "ts6": "npm:typescript@6.0.3",
+    "typescript": "7.1.2",
+    "uglify-js": "3.19.3",
+    "webpack": "5.114.1"
+  }
+}
