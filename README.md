@@ -75,7 +75,7 @@ To guarantee zero false alarms and measure detection sensitivity, the oracle und
 # How to run
 A research toolkit for measuring how accurately JavaScript source maps point generated code back to source code. The project uses unique marker calls such as `P(100001)` as mechanical ground truth and compares source-map locations with the original marker locations.
 
-The study protocol and the step-by-step research procedure are in [docs/plan.md](docs/plan.md) and [docs/STUDENT_GUIDE.md](docs/STUDENT_GUIDE.md). The implementation in this checkout is in progress: the marker oracle, runtime position recorder, and three source-map consumer comparison are implemented. The 48 emitter adapters, deterministic corpus generator, experiment harness, and analysis pipeline described in the guide are not yet implemented. Do not interpret this repository as containing completed measurements or results.
+The study protocol and the step-by-step research procedure are in [docs/plan.md](docs/plan.md) and [docs/STUDENT_GUIDE.md](docs/STUDENT_GUIDE.md). The marker oracle, runtime position recorder, three source-map consumer comparison, 48 adapter modes, and single-program harness are implemented. The deterministic corpus generator and campaign/analysis pipeline are still in progress. Do not interpret this repository as containing completed measurements or results.
 
 ## Requirements
 
@@ -118,6 +118,7 @@ To run tests or calibration independently after setup:
 ```sh
 npm test
 npm run smoke
+npm run harness -- --mode esb-min
 ```
 
 Equivalent direct commands are:

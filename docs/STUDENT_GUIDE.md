@@ -480,6 +480,8 @@ The mode `ts6-es2015>swc-min /nat` should show errors, because of a known open b
 - [ ] All 48 modes pass their self-test, or are recorded as not supported with a reason.
 - [ ] Every row of `config/modes.csv` has a documentation URL.
 
+The shared adapter registry is in `src/adapters/index.js`; each mode exposes `mode`, `version()` and `build({ files, entry, dir })`. Select one adapter with `node src/harness/index.js --mode esb-min`, or run the registered set with `node src/harness/index.js --all`. The adapter tests exercise the common output/map contract and run-time marker positions for all 48 modes.
+
 ---
 
 ## Step 5. Build the program generator
@@ -563,6 +565,8 @@ If a marker appears more than once in the output, judge every copy and keep the 
 
 - [ ] 50 programs run through all modes without a crash.
 - [ ] If you kill the run and restart it, the final files are identical.
+
+For a single-program adapter check, run `node src/harness/index.js --mode <mode> [path/to/program.js]`. Add `--json` for machine-readable output. The default mode is `wp-prod`; `--all` runs the full adapter registry.
 
 ---
 

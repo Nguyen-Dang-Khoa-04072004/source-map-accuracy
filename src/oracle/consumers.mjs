@@ -4,7 +4,19 @@ import { SourceMapConsumer } from 'source-map';
 
 function verdictFor(origin, truth) {
   if (origin.source == null || origin.line == null) return 'UNMAPPED';
-  if (origin.source !== truth.source) return 'WRONG_FILE';
+  const normalizeSource = (source) => {
+    const cleaned = String(source)
+      .replace(/^webpack:\/\/[^/]*\//, '')
+      .replace(/^webpack:\/\//, '')
+      .replace(/\\/g, '/');
+    const inputIndex = cleaned.lastIndexOf('/input/');
+    return inputIndex >= 0
+      ? cleaned.slice(inputIndex + '/input/'.length)
+      : cleaned.replace(/^\.\//, '');
+  };
+  const normalizedOrigin = normalizeSource(origin.source);
+  const normalizedTruth = normalizeSource(truth.source);
+  if (normalizedOrigin !== normalizedTruth) return 'WRONG_FILE';
   if (origin.line !== truth.line) return 'WRONG_LINE';
   if (origin.col === truth.col) return 'EXACT';
   return 'SAME_LINE';
